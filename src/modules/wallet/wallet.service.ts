@@ -1,13 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client.js';
-import { PrismaService } from './prisma/prisma.service.js';
-
-export interface AccountBalance {
-  id: number;
-  currency: string;
-  balance: Prisma.Decimal;
-  available: Prisma.Decimal;
-}
+import { PrismaService } from '../../core/services/prisma/prisma.service.js';
+import type { AccountBalance, UserWallet } from './wallet.types.js';
 
 type WalletRow = { name: string } & (AccountBalance | { id: null });
 
@@ -15,7 +8,7 @@ type WalletRow = { name: string } & (AccountBalance | { id: null });
 export class WalletService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findUser(name: string) {
+  async findByUserName(name: string): Promise<UserWallet | null> {
     const rows = await this.prisma.$queryRaw<WalletRow[]>`
       WITH owner AS (
         SELECT id, name

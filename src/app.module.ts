@@ -2,9 +2,8 @@ import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
-import { AppResolver } from './app.resolver.js';
-import { PrismaModule } from './prisma/prisma.module.js';
-import { WalletService } from './wallet.service.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { UserModule } from './modules/user/user.module.js';
 
 @Module({
   imports: [
@@ -23,8 +22,8 @@ import { WalletService } from './wallet.service.js';
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
-    PrismaModule,
+    HealthModule,
+    UserModule,
   ],
-  providers: [AppResolver, WalletService],
 })
 export class AppModule {}

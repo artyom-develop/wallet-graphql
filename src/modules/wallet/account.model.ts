@@ -1,7 +1,7 @@
 import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
-import type { Prisma } from '../generated/prisma/client.js';
-import type { AccountBalance } from './wallet.service.js';
+import type { Prisma } from '../../../generated/prisma/client.js';
+import type { AccountBalance } from './wallet.types.js';
 
 function toFloat(amount: Prisma.Decimal): number {
   const value = amount.toNumber();
@@ -36,13 +36,4 @@ export class Account {
   get available(): number {
     return toFloat(this.account.available);
   }
-}
-
-@ObjectType()
-export class User {
-  @Field()
-  name!: string;
-
-  @Field(() => [Account])
-  accounts!: Account[];
 }

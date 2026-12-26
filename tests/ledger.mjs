@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Prisma } from '../dist/generated/prisma/client.js';
-import { PrismaService } from '../dist/src/prisma/prisma.service.js';
-import { Account } from '../dist/src/user.model.js';
-import { WalletService } from '../dist/src/wallet.service.js';
+import { PrismaService } from '../dist/src/core/services/prisma/prisma.service.js';
+import { Account } from '../dist/src/modules/wallet/account.model.js';
+import { WalletService } from '../dist/src/modules/wallet/wallet.service.js';
 
 test('partial capture and failure both release the original hold', async (t) => {
   const prisma = new PrismaService();
@@ -19,7 +19,7 @@ test('partial capture and failure both release the original hold', async (t) => 
 
     const wallet = new WalletService(tx);
     async function read() {
-      const user = await wallet.findUser('Sam');
+      const user = await wallet.findByUserName('Sam');
       return new Account(user.accounts[0]);
     }
 
