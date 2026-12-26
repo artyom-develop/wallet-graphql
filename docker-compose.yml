@@ -48,6 +48,16 @@ services:
     depends_on:
       app:
         condition: service_healthy
+        restart: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -qO- --header='Content-Type: application/json'
+          --post-data='{"query":"{ping}"}' http://127.0.0.1/graphql | grep -q '"pong"'
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   db-data:
