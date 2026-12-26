@@ -4,17 +4,19 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { AppResolver } from './app.resolver.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { WalletService } from './wallet.service.js';
 
 @Module({
   imports: [
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: true,
+      includeStacktraceInErrorResponses: false,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
     PrismaModule,
   ],
-  providers: [AppResolver],
+  providers: [AppResolver, WalletService],
 })
 export class AppModule {}
