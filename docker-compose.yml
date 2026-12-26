@@ -2,6 +2,17 @@ x-backend: &backend
   build: .
   environment:
     DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+    PORT: 3000
+
+x-graphql-healthcheck: &graphql-healthcheck
+  test:
+    - CMD-SHELL
+    - >-
+      wget -qO- --header='Content-Type: application/json'
+      --post-data='{"query":"{ping}"}' http://127.0.0.1:$${PORT:-80}/graphql | grep -q '"pong"'
+  interval: 5s
+  timeout: 3s
+  retries: 5
 
 services:
   db:
@@ -34,10 +45,8 @@ services:
       migrate:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD", "wget", "-qO", "/dev/null", "--header=Accept: text/html", "http://127.0.0.1:3000/graphql"]
-      interval: 3s
-      timeout: 5s
-      retries: 30
+      <<: *graphql-healthcheck
+      start_period: 30s
 
   nginx:
     image: nginx:alpine
@@ -49,15 +58,7 @@ services:
       app:
         condition: service_healthy
         restart: true
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          wget -qO- --header='Content-Type: application/json'
-          --post-data='{"query":"{ping}"}' http://127.0.0.1/graphql | grep -q '"pong"'
-      interval: 5s
-      timeout: 3s
-      retries: 5
+    healthcheck: *graphql-healthcheck
 
 volumes:
   db-data:

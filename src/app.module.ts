@@ -12,6 +12,14 @@ import { WalletService } from './wallet.service.js';
       driver: ApolloDriver,
       autoSchemaFile: true,
       includeStacktraceInErrorResponses: false,
+      formatError(error) {
+        if (error.extensions?.code !== 'INTERNAL_SERVER_ERROR') return error;
+        return {
+          message: 'Internal server error',
+          path: error.path,
+          extensions: { code: 'INTERNAL_SERVER_ERROR' },
+        };
+      },
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),

@@ -11,18 +11,36 @@ const query = `
   }
 `;
 
-async function user(name) {
+async function request(query, variables) {
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables: { name } }),
+    body: JSON.stringify({ query, variables }),
     signal: AbortSignal.timeout(5000),
   });
   assert.equal(response.status, 200);
   const { data, errors } = await response.json();
   assert.equal(errors, undefined, JSON.stringify(errors));
+  return data;
+}
+
+async function user(name) {
+  const data = await request(query, { name });
   return data.user;
 }
+
+test('one query can return different projections of two users', async () => {
+  const data = await request(`{
+    ping
+    payer: user(name: "Alice") { name }
+    recipient: user(name: "Alice Jr") { accounts { id available } }
+  }`);
+  assert.deepEqual(data, {
+    ping: 'pong',
+    payer: { name: 'Alice' },
+    recipient: { accounts: [{ id: 1001, available: 999.99 }] },
+  });
+});
 
 test('Alice keeps separate USD balances and an unused GBP account', async () => {
   assert.deepEqual(await user('Alice'), {
